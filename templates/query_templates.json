@@ -1,0 +1,39 @@
+{
+  "templates": [
+    {
+      "id": "neighborhood",
+      "description": "实体邻域：某对象与谁相关、如何相关",
+      "example_query": "围绕 {entity}，论文里建立了哪些关系？返回其所有相邻节点与边及证据。",
+      "command": "python3 scripts/kg.py query graph.json neighbors <node_id>"
+    },
+    {
+      "id": "relation",
+      "description": "关系类型检索：某类关系的全部实例",
+      "example_query": "论文里所有 'uses' 关系有哪些？谁使用什么，条件是什么？",
+      "command": "python3 scripts/kg.py query graph.json relations uses"
+    },
+    {
+      "id": "evidence",
+      "description": "证据溯源：一个节点的定位与原文短引",
+      "example_query": "{entity} 的证据在哪？给出 source_id、paragraph_id 与原文短引。",
+      "command": "python3 scripts/kg.py query graph.json evidence <node_id>"
+    },
+    {
+      "id": "lookup",
+      "description": "实体查找：按名称片段定位实体",
+      "example_query": "名称包含 {substring} 的实体有哪些？",
+      "command": "python3 scripts/kg.py query graph.json lookup <substring>"
+    },
+    {
+      "id": "cross_paper_same",
+      "description": "跨篇同对象：两篇论文中是否出现同一对象",
+      "example_query": "primary 与 secondary 是否使用同一方法/材料/数据集？给出合并依据或不得合并的冲突。",
+      "command": "python3 scripts/kg.py query graph.json relations same_as"
+    },
+    {
+      "id": "path",
+      "description": "关系路径：从一个对象到另一个对象的证据链",
+      "example_query": "从 {A} 到 {B} 的证据链是什么？中间经过哪些节点与边？"
+    }
+  ]
+}
