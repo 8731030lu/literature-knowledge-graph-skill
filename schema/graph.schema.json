@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/literature-knowledge-graph/graph.schema.json",
+  "title": "Literature knowledge graph with evidence binding",
+  "type": "object",
+  "required": ["case_id", "papers", "nodes", "edges", "queries", "status"],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": {"type": "string"},
+    "status": {"enum": ["success", "partial", "failed", "indeterminate"]},
+    "papers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["source_id"],
+        "additionalProperties": true,
+        "properties": {
+          "source_id": {"type": "string"},
+          "doi": {"type": ["string", "null"]},
+          "title": {"type": "string"},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "license": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "type", "source_id", "paragraph_id", "quote", "author_voice", "evidence_strength"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "pattern": "^n[0-9]{4,}$"},
+          "label": {"type": "string", "minLength": 1},
+          "type": {"enum": ["researcher", "material", "method", "task", "metric", "conclusion", "condition"]},
+          "source_id": {"type": "string", "minLength": 1},
+          "paragraph_id": {"type": "string", "minLength": 1},
+          "quote": {"type": "string", "minLength": 1},
+          "author_voice": {"enum": ["self", "other"]},
+          "evidence_strength": {"enum": ["direct", "inferred", "weak"]},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "attributes": {"type": "object"},
+          "merged_from": {"type": "array", "items": {"type": "string"}},
+          "merge_basis": {"type": "string"},
+          "conflicts": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "type", "source_id", "paragraph_id", "quote", "evidence_strength"],
+        "additionalProperties": true,
+        "properties": {
+          "id": {"type": "string", "pattern": "^e[0-9]{4,}$"},
+          "source": {"type": "string"},
+          "target": {"type": "string"},
+          "type": {"enum": ["uses", "compares", "outperforms", "supports", "contradicts", "measures", "applies_to", "part_of", "same_as"]},
+          "source_id": {"type": "string", "minLength": 1},
+          "paragraph_id": {"type": "string", "minLength": 1},
+          "quote": {"type": "string", "minLength": 1},
+          "conditions": {"type": "string"},
+          "evidence_strength": {"enum": ["direct", "inferred"]},
+          "confidence": {"enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "alignments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "ids", "basis"],
+        "properties": {
+          "kind": {"enum": ["merge", "must_not_merge"]},
+          "ids": {"type": "array", "items": {"type": "string"}},
+          "basis": {"type": "string", "minLength": 1},
+          "source_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": ["id", "query", "result_nodes", "result_edges", "evidence", "undetermined"],
+        "properties": {
+          "id": {"type": "string"},
+          "query": {"type": "string", "minLength": 1},
+          "type": {"type": "string"},
+          "result_nodes": {"type": "array", "items": {"type": "string"}},
+          "result_edges": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"type": "array"},
+          "undetermined": {"type": "array"}
+        }
+      }
+    },
+    "change_records": {"type": "array"},
+    "uncertainty": {"type": "array"}
+  }
+}
