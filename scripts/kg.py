@@ -36,7 +36,7 @@ VOICE = {"self", "other"}
 STRENGTH_NODE = {"direct", "inferred", "weak"}
 STRENGTH_EDGE = {"direct", "inferred"}
 STATUS = {"success", "partial", "failed", "indeterminate"}
-# Completeness baseline: used by `coverage` and echoed as warnings by `validate`.
+# Completeness baseline: used by `coverage` (soft guidance), echoed by `validate` only for queries.
 MIN_NODES_PER_PAPER = 15
 MIN_EDGES_PER_PAPER = 8
 MIN_QUERIES = 5
@@ -181,6 +181,27 @@ def validate(g: Dict[str, Any], sources: List[str] | None = None) -> List[str]:
         for mid in n.get("merged_from", []) or []:
             if mid in active_ids:
                 _warn(f"node {n.get('id')} merged_from {mid!r} is still an active node")
+
+    # Alignment: every alignment record must carry an explicit, non-empty basis.
+    for a in alignments:
+        if a.get("kind") not in ("merge", "must_not_merge"):
+            _warn(f"alignment entry with unknown kind {a.get('kind')!r}")
+            continue
+        if not (a.get("basis") or "").strip():
+            errors.append(f"alignment kind={a.get('kind')} ids={a.get('ids')} missing non-empty basis")
+        if not (a.get("ids") or []):
+            errors.append(f"alignment kind={a.get('kind')} has empty ids")
+        elif len(a.get("ids")) < 2:
+            _warn(f"alignment kind={a.get('kind')} ids={a.get('ids')} has fewer than 2 ids")
+
+    # Alignment: same normalized label+type within the SAME paper not merged -> possible duplicate.
+    keymap = {}
+    for n in nodes:
+        key = (n.get("source_id"), _norm(n.get("label")), n.get("type"))
+        keymap.setdefault(key, []).append(n.get("id"))
+    for key, ids in keymap.items():
+        if len(ids) > 1:
+            _warn(f"possible duplicate nodes in {key[0]}: {ids} share label+type; merge with basis or record must_not_merge")
 
     # Duplicate-provenance heuristic: same label+type+source_id+paragraph_id+quote.
     prov = {}
