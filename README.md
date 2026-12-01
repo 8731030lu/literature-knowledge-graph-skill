@@ -22,7 +22,7 @@
 ## 调用步骤
 
 1. **读输入**：`/input/case.json` + `/input/task.md`，确认材料路径与 `output_contract`。
-2. **建图**：按 `SKILL.md` 的「证据先行」两遍工作流，先抽逐字证据片段，再推导实体/关系，写入 `/app/work/graph.json`。
+2. **建图**：按 `SKILL.md` 的「证据先行两遍法」，先逐段抽逐字证据片段，再只从片段推导实体/关系，写入 `/app/work/graph.json`。
 3. **逐字引文校验（强制）**：
    ```bash
    python3 scripts/kg.py validate graph.json --sources <材料文件或目录>
@@ -56,10 +56,10 @@
 - **证据绑定**：每个实质节点/边强制 `source_id` + `paragraph_id`（JATS 段落 ID，非 PDF 页码）+ `quote`（逐字）。
 - **证据先行**：先抽逐字证据片段，再只从片段推导实体/边，杜绝常识补全与臆造。
 - **逐字校验**：`kg.py validate --sources` 机械核对 quote 出现在源文本中。
-- **完整性基线**：每篇 ≥15 节点、≥8 边；六类实体全覆盖；≥5 条查询且字段填满。
+- **完整性基线**：每篇 ≥10 节点、≥5 边（软目标，宁缺毋滥不虚构）；六类实体全覆盖；≥3 条查询且字段填满。
 - **严谨性**：强论断（outperforms/supports/contradicts）带条件；same_as 有对齐记录；weak 进 uncertainty；查询结果 ID 真实存在。
 - **证据强度**：`direct / inferred / weak`；`weak`（共现/转述）不建直接证据边。
-- **实体对齐**：`merge` 需 `merge_basis`，`must_not_merge` 记录不同对象/冲突。
+- **实体对齐（唯一主打方向）**：`merge` 需非空 `merge_basis`，`must_not_merge` 记录不同对象/同名冲突且 `basis` 非空；归一按"等价声明→缩写展开→上下文强一致→同名不合并→同名冲突"逐级判定，不强迫合并、不同条件/样本/数值不合成一个结论。
 - **增量更新**：secondary 为新论文，保留 primary 编号，新增/合并/冲突写 `change_records`。
 
 ## 限制
